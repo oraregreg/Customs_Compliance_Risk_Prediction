@@ -2,7 +2,8 @@ name: customs-predictive
 channels:
   - defaults
 dependencies:
-  - pandas
+  - pandas=3.0.6
+  - scipy=1.17.1
   - numpy
   - ipykernel
   - python=3.11
@@ -12,4 +13,3 @@ dependencies:
   - seaborn
   - plotly
   - python-kaleido
-prefix: C:\Users\Greg\anaconda3\envs\customs-predictive

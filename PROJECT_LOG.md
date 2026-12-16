@@ -275,3 +275,48 @@ and often breaks with current pandas). plotly added to `environment.yml`.
   0.05 degrees. Source: [name the site you used]. Mombasa at the port, Mombasa ICD at Mombasa Town
   for demonstration (the Nairobi Inland Container Depot was considered and rejected, because the
   label says Mombasa and it would sit on top of Nairobi). Nairobi at the airport-area point.
+
+
+  ## RP4: Time patterns, significance tests and feature shortlist (2026-12-16)
+Course point: Data Capstone, 911 Calls finished. Finance capstone skipped (optional per course; correlation heatmaps already covered at RP2).
+Notebook: 03_EDA.ipynb
+Input file: customs_features.csv, shape (4746, 35)
+Output file: none; customs_features.csv unchanged (4746, 35). Figure: images/13_entry_time_heatmap.png
+New columns or objects (in memory only, not saved):
+- slow_flag, disc_flag: 0/1 versions of the targets, used for rates
+- entry_hour: hour of entry_date (all 0)
+- origin_high_risk: China, India, Turkey, Vietnam, Thailand; 1,991 rows
+- declared_decile: declared_value_usd in 10 equal-count bins
+- results: chi-square and effect-size table, 14 features x 2 targets
+Targets and base rates: slow_clearance 26.1%, high_discrepancy 18.0%
+Feature lists in use: unchanged from v1 (Return Point Plan section 2). Candidate addition for RP8: origin_high_risk.
+Split and CV: not yet
+Key numbers:
+- entry_date is date only (all 00:00): no hour-of-day analysis possible.
+- Chart 13 (day x month): 37 to 80 shipments per cell, mean 56.5; month slow rate 22.8% to 29.1%, within chance at ~400 per month.
+- Bonferroni cut-off 0.05/28 = 0.0018 (0.05/32 after Analysis 15). All min expected counts >= 8.3.
+- Delay, strong: port (p 3e-18, gap 20.8 pts), broker (8e-7, 11.9), high-risk origin (1e-7, 30.0% vs 23.2%), license_missing (7e-4, 48.0% vs 25.8%, n=50).
+  Moderate: weekend (5e-5, 5.8). Weak: hs_section (0.046, 7.9), declared decile (0.027, 11.0).
+  None: product_desc (0.11 despite a 24.4-pt gap), supplier, month, incoterm, fta, rpp, destination.
+- Valuation, strong: hs_section (4e-14, 15.3), product_desc (8e-14, 30.4), supplier (8e-5, 13.4), high-risk origin (7e-8, 21.6% vs 15.5%).
+  Weak: broker (0.007, 7.0), declared decile (0.0016, 9.7). Chance: weekend (0.026), day of week (0.037).
+  None: port, month, fta, licence, rpp, destination, incoterm.
+Decisions and reasons:
+- entry_day_of_week is redundant with entry_is_weekend; prefer the weekend flag.
+- Month shows no seasonality; expect it to add nothing.
+- Section vs product: for delay neither carries signal (product gap is small-group noise); for valuation both are strong with near-equal p, section on 8 categories vs 49. Both go to RP8; lean hs_section.
+- origin_high_risk is a domain risk list (also the generator's list), not discovered blind; present it that way in the README.
+- Code approach changed 16 Dec 2026: Greg tries first, Claude supplies the working solution if needed (handover rule 1).
+Leakage checks:
+- Shortlist computed on all rows, including the future test period, so it is descriptive only. No features dropped from model lists on this basis; selection happens inside CV from RP7.
+- Declared value vs high_discrepancy is partly mechanical (target defined from declared vs invoice).
+Open items:
+- Monthly trend line and README EDA section deferred to Final Assembly.
+- Broker weaker than expected for discrepancy; check at RP8.
+- Placeholders still open: RP0 step 9 status, RP1 "add yours", Chart 2 spike count, RP3 map source.
+- environment.yml: add scipy (pin 1.17.1) and pin pandas 3.0.6.
+Concepts learned:
+- A p-value says whether a gap is likely to be chance; the gap itself says whether it matters. With 4,746 rows both are needed.
+- Many small groups produce big gaps by luck (product_desc: 24 pts, not significant). Grouping a concentrated signal (high-risk origins) makes it clear.
+- Running 28 tests means 1 or 2 pass by luck at 0.05; Bonferroni (0.05/number of tests) guards against that.
+Commit: RP4: time heatmap, chi-square tests, feature shortlist
